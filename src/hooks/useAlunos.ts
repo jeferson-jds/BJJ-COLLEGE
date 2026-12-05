@@ -128,6 +128,15 @@ export function useAlunos() {
         .single();
 
       if (profileError) {
+        const msg = profileError.message || '';
+        if (
+          profileError.code === '23505' ||
+          msg.includes('23505') ||
+          msg.includes('profiles_email_key') ||
+          msg.toLowerCase().includes('duplicate key')
+        ) {
+          throw new Error('Este e-mail já está cadastrado no sistema.');
+        }
         throw new Error(`Erro ao criar perfil do aluno: ${profileError.message}`);
       }
 

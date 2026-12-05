@@ -22,6 +22,7 @@ import { AdminConfiguracoes } from './pages/AdminConfiguracoes';
 import { AlunoDashboard } from './pages/AlunoDashboard';
 import { AlunoPerfil } from './pages/AlunoPerfil';
 import { AlunoApostila } from './pages/AlunoApostila';
+import { MontanhaGraduacao } from './pages/MontanhaGraduacao';
 import { HistoriaGaleria } from './pages/HistoriaGaleria';
 
 const RootRedirect: React.FC = () => {
@@ -86,12 +87,15 @@ const AppContent: React.FC = () => {
           {/* Rotas Protegidas do Aluno */}
           <Route element={<AlunoRoute />}>
             <Route path="/aluno" element={<AlunoDashboard />} />
-            <Route path="/aluno/apostila" element={<AlunoApostila />} />
             <Route path="/aluno/perfil" element={<AlunoPerfil />} />
           </Route>
 
-          {/* Rota Compartilhada: História do Mestre & Acervo Fotográfico */}
+          {/* Rotas Compartilhadas (Aluno & Professor): Montanha, Apostila & História */}
           <Route element={<AuthenticatedRoute />}>
+            <Route path="/montanha" element={<MontanhaGraduacao />} />
+            <Route path="/admin/montanha" element={<MontanhaGraduacao />} />
+            <Route path="/aluno/montanha" element={<MontanhaGraduacao />} />
+            <Route path="/aluno/apostila" element={<AlunoApostila />} />
             <Route path="/historia" element={<HistoriaGaleria />} />
             <Route path="/aluno/historia" element={<HistoriaGaleria />} />
             <Route path="/admin/historia" element={<HistoriaGaleria />} />

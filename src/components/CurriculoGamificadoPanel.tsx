@@ -22,6 +22,7 @@ interface CurriculoGamificadoPanelProps {
   alunoId?: string;
   faixaAtual?: FaixaBJJ;
   editable?: boolean;
+  isProfessorOverview?: boolean;
   titulo?: string;
 }
 
@@ -29,6 +30,7 @@ export const CurriculoGamificadoPanel: React.FC<CurriculoGamificadoPanelProps> =
   alunoId,
   faixaAtual,
   editable = false,
+  isProfessorOverview = false,
   titulo,
 }) => {
   const proximaFaixa = getProximaFaixaCurriculo(faixaAtual || 'branca');
@@ -89,111 +91,113 @@ export const CurriculoGamificadoPanel: React.FC<CurriculoGamificadoPanelProps> =
 
   return (
     <div className="space-y-5">
-      {/* 1. BARRA DE PROGRESSO DE XP PARA A PRÓXIMA FAIXA & CONQUISTAS */}
-      <div className="bg-[#0f0f0f] p-5 rounded-2xl border border-neutral-800 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-              <Zap className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block">
-                {titulo || 'Evolução Técnica Gamificada • Currículo Oficial'}
-              </span>
-              <h3 className="text-base sm:text-lg font-bold text-white font-['Oswald',sans-serif] uppercase tracking-wide">
-                Próximo Objetivo: Faixa {metaProxima.label}
-              </h3>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 self-start sm:self-auto">
-            <div className="px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-right">
-              <span className="text-[10px] uppercase font-bold text-neutral-400 block">
-                XP Total Acumulado
-              </span>
-              <span className="text-sm font-black text-amber-400 font-mono">
-                {totalXP} XP{' '}
-                <span className="text-[11px] font-normal text-neutral-500">
-                  ({totalDominadas}/{totalTecnicas})
+      {/* 1. BARRA DE PROGRESSO DE XP PARA A PRÓXIMA FAIXA & CONQUISTAS (Modo Aluno / Avaliação) */}
+      {!isProfessorOverview && (
+        <div className="bg-[#0f0f0f] p-5 rounded-2xl border border-neutral-800 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                <Zap className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block">
+                  {titulo || 'Evolução Técnica Gamificada • Currículo Oficial'}
                 </span>
+                <h3 className="text-base sm:text-lg font-bold text-white font-['Oswald',sans-serif] uppercase tracking-wide">
+                  Próximo Objetivo: Faixa {metaProxima.label}
+                </h3>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 self-start sm:self-auto">
+              <div className="px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-right">
+                <span className="text-[10px] uppercase font-bold text-neutral-400 block">
+                  XP Total Acumulado
+                </span>
+                <span className="text-sm font-black text-amber-400 font-mono">
+                  {totalXP} XP{' '}
+                  <span className="text-[11px] font-normal text-neutral-500">
+                    ({totalDominadas}/{totalTecnicas})
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Barra XP da Próxima Faixa */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-neutral-300 font-medium">
+                Requisitos da Faixa {metaProxima.label}:{' '}
+                <strong className="text-white">
+                  {progProxima?.dominadas || 0} de {progProxima?.total || 0} técnicas dominadas
+                </strong>
               </span>
+              <span className="font-mono font-bold text-red-400">
+                {progProxima?.percentual || 0}% ({progProxima?.xpAtual || 0} / {progProxima?.xpTotal || 0} XP)
+              </span>
+            </div>
+            <div className="w-full h-3 rounded-full bg-neutral-900 border border-neutral-800 overflow-hidden p-0.5">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-400 transition-all duration-500"
+                style={{ width: `${progProxima?.percentual || 0}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Medalhas / Badges de Conquista por Faixa (100% completos) */}
+          <div className="pt-2 border-t border-neutral-800/80 space-y-2">
+            <div className="flex items-center justify-between text-[11px] text-neutral-400">
+              <span className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-neutral-300">
+                <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                Medalhas de Maestria (100% da Faixa)
+              </span>
+              <span className="font-mono text-amber-400 font-semibold">
+                {badgesConquistados.length}/{ORDEM_FAIXAS_CURRICULO.length} conquistadas
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              {ORDEM_FAIXAS_CURRICULO.map((faixaKey) => {
+                const meta = FAIXAS_CURRICULO_META[faixaKey];
+                const prog = progressoPorFaixa[faixaKey];
+                const conquistada = prog?.concluida;
+
+                return (
+                  <button
+                    key={faixaKey}
+                    type="button"
+                    onClick={() => setFaixaSelecionada(faixaKey)}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      conquistada
+                        ? `${meta.badgeBgClass} ${meta.badgeBorderClass} shadow-md`
+                        : 'bg-neutral-950/70 border-neutral-800/80 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span
+                        className="w-3 h-3 rounded-full border border-white/20 shrink-0"
+                        style={{ backgroundColor: meta.colorHex }}
+                      />
+                      {conquistada ? (
+                        <Medal className="w-4 h-4 text-amber-400 shrink-0" />
+                      ) : (
+                        <Lock className="w-3 h-3 text-neutral-600 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-[11px] font-bold text-white truncate font-['Oswald',sans-serif] uppercase">
+                      {meta.label}
+                    </p>
+                    <p className="text-[10px] font-mono text-neutral-400">
+                      {prog?.dominadas || 0}/{prog?.total || 0} ({prog?.percentual || 0}%)
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
-
-        {/* Barra XP da Próxima Faixa */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-neutral-300 font-medium">
-              Requisitos da Faixa {metaProxima.label}:{' '}
-              <strong className="text-white">
-                {progProxima?.dominadas || 0} de {progProxima?.total || 0} técnicas dominadas
-              </strong>
-            </span>
-            <span className="font-mono font-bold text-red-400">
-              {progProxima?.percentual || 0}% ({progProxima?.xpAtual || 0} / {progProxima?.xpTotal || 0} XP)
-            </span>
-          </div>
-          <div className="w-full h-3 rounded-full bg-neutral-900 border border-neutral-800 overflow-hidden p-0.5">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-red-700 via-red-500 to-amber-400 transition-all duration-500"
-              style={{ width: `${progProxima?.percentual || 0}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Medalhas / Badges de Conquista por Faixa (100% completos) */}
-        <div className="pt-2 border-t border-neutral-800/80 space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-neutral-400">
-            <span className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-neutral-300">
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              Medalhas de Maestria (100% da Faixa)
-            </span>
-            <span className="font-mono text-amber-400 font-semibold">
-              {badgesConquistados.length}/{ORDEM_FAIXAS_CURRICULO.length} conquistadas
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-            {ORDEM_FAIXAS_CURRICULO.map((faixaKey) => {
-              const meta = FAIXAS_CURRICULO_META[faixaKey];
-              const prog = progressoPorFaixa[faixaKey];
-              const conquistada = prog?.concluida;
-
-              return (
-                <button
-                  key={faixaKey}
-                  type="button"
-                  onClick={() => setFaixaSelecionada(faixaKey)}
-                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                    conquistada
-                      ? `${meta.badgeBgClass} ${meta.badgeBorderClass} shadow-md`
-                      : 'bg-neutral-950/70 border-neutral-800/80 opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span
-                      className="w-3 h-3 rounded-full border border-white/20 shrink-0"
-                      style={{ backgroundColor: meta.colorHex }}
-                    />
-                    {conquistada ? (
-                      <Medal className="w-4 h-4 text-amber-400 shrink-0" />
-                    ) : (
-                      <Lock className="w-3 h-3 text-neutral-600 shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-[11px] font-bold text-white truncate font-['Oswald',sans-serif] uppercase">
-                    {meta.label}
-                  </p>
-                  <p className="text-[10px] font-mono text-neutral-400">
-                    {prog?.dominadas || 0}/{prog?.total || 0} ({prog?.percentual || 0}%)
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* 2. SELETOR DE CURRÍCULO POR FAIXA E CHECKLIST TÉCNICO */}
       <div className="bg-[#0f0f0f] p-5 rounded-2xl border border-neutral-800 space-y-4">

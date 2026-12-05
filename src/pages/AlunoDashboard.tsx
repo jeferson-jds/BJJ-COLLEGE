@@ -245,7 +245,16 @@ export const AlunoDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. OS 3 CARDS DE MÉTRICAS */}
+      {/* 2. DESTAQUE PRINCIPAL: A MONTANHA DA GRADUAÇÃO & POSIÇÃO ATUAL DO ALUNO */}
+      <GraduacaoMountainMap
+        alunoId={currentAluno?.id}
+        faixaAtual={faixaAtual}
+        graus={grausAtuais}
+        dataInicio={currentAluno?.data_inicio}
+        totalTreinos={totalTreinosAcumulado}
+      />
+
+      {/* 3. OS 3 CARDS DE MÉTRICAS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Card 1: Presença e Frequência */}
         <div className="bg-[#141414] p-5 rounded-2xl border border-neutral-800 shadow-xl space-y-3">
@@ -380,15 +389,6 @@ export const AlunoDashboard: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* 3. CAMINHO DA GRADUAÇÃO: INFOGRÁFICO INTERATIVO DA MONTANHA */}
-      <GraduacaoMountainMap
-        alunoId={currentAluno?.id}
-        faixaAtual={faixaAtual}
-        graus={grausAtuais}
-        dataInicio={currentAluno?.data_inicio}
-        totalTreinos={totalTreinosAcumulado}
-      />
 
       {/* 4. BLOCO PIX DE PAGAMENTO OFICIAL */}
       <div className="bg-[#141414] p-6 rounded-2xl border border-red-900/30 shadow-xl space-y-4">

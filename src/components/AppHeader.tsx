@@ -14,6 +14,7 @@ import {
   X,
   Camera,
   BookOpen,
+  Mountain,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useConfiguracoes } from '../hooks/useConfiguracoes';
@@ -133,6 +134,32 @@ export function AppHeader({ userName, userFaixa, isAdmin }: AppHeaderProps) {
               <span>Mural</span>
             </NavLink>
             <NavLink
+              to="/montanha"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-red-600 text-white shadow-red-glow font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900 font-medium'
+                }`
+              }
+            >
+              <Mountain className="w-3.5 h-3.5" />
+              <span>Montanha</span>
+            </NavLink>
+            <NavLink
+              to="/aluno/apostila"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-red-600 text-white shadow-red-glow font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900 font-medium'
+                }`
+              }
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Apostila & Quiz</span>
+            </NavLink>
+            <NavLink
               to="/historia"
               className={({ isActive }) =>
                 `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
@@ -177,6 +204,45 @@ export function AppHeader({ userName, userFaixa, isAdmin }: AppHeaderProps) {
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Meu Treino & PIX</span>
+            </NavLink>
+            <NavLink
+              to="/montanha"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-red-600 text-white shadow-red-glow font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900 font-medium'
+                }`
+              }
+            >
+              <Mountain className="w-3.5 h-3.5" />
+              <span>Montanha</span>
+            </NavLink>
+            <NavLink
+              to="/aluno/apostila"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-red-600 text-white shadow-red-glow font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900 font-medium'
+                }`
+              }
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Apostila & Quiz</span>
+            </NavLink>
+            <NavLink
+              to="/montanha"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Oswald',sans-serif] uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-red-600 text-white shadow-red-glow font-semibold'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900 font-medium'
+                }`
+              }
+            >
+              <Mountain className="w-3.5 h-3.5" />
+              <span>Montanha</span>
             </NavLink>
             <NavLink
               to="/aluno/apostila"
@@ -319,6 +385,22 @@ export function AppHeader({ userName, userFaixa, isAdmin }: AppHeaderProps) {
                 <span>Mural do Mestre</span>
               </NavLink>
               <NavLink
+                to="/montanha"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
+              >
+                <Mountain className="w-4 h-4 text-red-500" />
+                <span>Montanha da Graduação</span>
+              </NavLink>
+              <NavLink
+                to="/aluno/apostila"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
+              >
+                <BookOpen className="w-4 h-4 text-red-500" />
+                <span>Apostila & Quiz</span>
+              </NavLink>
+              <NavLink
                 to="/historia"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
@@ -345,6 +427,30 @@ export function AppHeader({ userName, userFaixa, isAdmin }: AppHeaderProps) {
               >
                 <ShieldCheck className="w-4 h-4 text-red-500" />
                 <span>Meu Treino & PIX</span>
+              </NavLink>
+              <NavLink
+                to="/montanha"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
+              >
+                <Mountain className="w-4 h-4 text-red-500" />
+                <span>Montanha da Graduação</span>
+              </NavLink>
+              <NavLink
+                to="/aluno/apostila"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
+              >
+                <BookOpen className="w-4 h-4 text-red-500" />
+                <span>Apostila & Quiz</span>
+              </NavLink>
+              <NavLink
+                to="/montanha"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-neutral-200 hover:bg-red-600/20 hover:text-white font-medium"
+              >
+                <Mountain className="w-4 h-4 text-red-500" />
+                <span>Montanha da Graduação</span>
               </NavLink>
               <NavLink
                 to="/aluno/apostila"

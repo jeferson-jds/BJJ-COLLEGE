@@ -27,6 +27,8 @@ import {
   CheckCircle2,
   Sparkles,
   Camera,
+  Mountain,
+  BookOpen,
 } from 'lucide-react';
 
 // Componente interno com todos os hooks exclusivos do Professor/Admin
@@ -250,6 +252,55 @@ const AdminDashboardView: React.FC = () => {
             Tempo cumprido para avaliação técnica de graus/faixas
           </div>
         </div>
+      </div>
+
+      {/* 2.2 ATALHOS PEDAGÓGICOS DO MESTRE: MONTANHA DA GRADUAÇÃO & APOSTILA OFICIAL */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Link
+          to="/montanha"
+          className="bg-[#1a1a1a] p-5 rounded-2xl border border-red-900/40 hover:border-red-500 shadow-card hover:-translate-y-0.5 hover:shadow-red-glow transition-all duration-200 group flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center text-white shadow-red-glow shrink-0">
+              <Mountain className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-red-400 block">
+                CURRÍCULO OFICIAL • 120 TÉCNICAS
+              </span>
+              <h2 className="font-['Oswald',sans-serif] text-lg font-bold text-white uppercase tracking-wide group-hover:text-red-400 transition-colors">
+                Montanha da Graduação
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Visualize o infográfico completo e as técnicas exigidas de cada faixa (Cinza à Preta).
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="w-5 h-5 text-red-500 shrink-0 group-hover:translate-x-1 transition-transform" />
+        </Link>
+
+        <Link
+          to="/aluno/apostila"
+          className="bg-[#1a1a1a] p-5 rounded-2xl border border-amber-900/40 hover:border-amber-500 shadow-card hover:-translate-y-0.5 transition-all duration-200 group flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+              <BookOpen className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block">
+                MATERIAL DIDÁTICO & REGRAS IBJJF
+              </span>
+              <h2 className="font-['Oswald',sans-serif] text-lg font-bold text-white uppercase tracking-wide group-hover:text-amber-400 transition-colors">
+                Apostila & Quiz Oficial
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Acesse os 15 Mandamentos, Pontuação, Dicionário BJJ e o Simulado de Regras.
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="w-5 h-5 text-amber-400 shrink-0 group-hover:translate-x-1 transition-transform" />
+        </Link>
       </div>
 
       {/* 2.5. GESTÃO DE FREQUÊNCIA E CHECK-IN LEVE (TATAME DO PROFESSOR) */}

@@ -25,6 +25,7 @@ export const AdminAlunoNovo: React.FC = () => {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<NovoAlunoFormData>({
     resolver: zodResolver(novoAlunoSchema),
@@ -48,8 +49,20 @@ export const AdminAlunoNovo: React.FC = () => {
         dia_vencimento: parseInt(config.dia_vencimento || '10', 10) || 10,
       });
       navigate('/admin/alunos');
-    } catch {
-      // toast tratado no hook
+    } catch (err: any) {
+      const msg = err?.message || '';
+      if (
+        err?.code === '23505' ||
+        msg.includes('23505') ||
+        msg.includes('profiles_email_key') ||
+        msg.toLowerCase().includes('duplicate key') ||
+        msg.includes('Este e-mail já está cadastrado no sistema.')
+      ) {
+        setError('email', {
+          type: 'manual',
+          message: 'Este e-mail já está cadastrado no sistema.',
+        });
+      }
     }
   };
 

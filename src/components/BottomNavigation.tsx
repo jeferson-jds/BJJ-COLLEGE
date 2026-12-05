@@ -10,6 +10,7 @@ import {
   User,
   Camera,
   BookOpen,
+  Mountain,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
@@ -21,16 +22,17 @@ export const BottomNavigation: React.FC = () => {
   const adminLinks = [
     { to: '/admin', label: 'Início', icon: Home, end: true },
     { to: '/admin/alunos', label: 'Alunos', icon: Users, end: false },
+    { to: '/montanha', label: 'Montanha', icon: Mountain, end: false },
+    { to: '/aluno/apostila', label: 'Apostila', icon: BookOpen, end: false },
     { to: '/admin/pagamentos', label: 'Mensalidades', icon: CreditCard, end: false },
-    { to: '/admin/avisos', label: 'Mural', icon: Megaphone, end: false },
-    { to: '/historia', label: 'História', icon: Camera, end: false },
   ];
 
   const alunoLinks = [
     { to: '/aluno', label: 'Início', icon: ShieldCheck, end: true },
+    { to: '/montanha', label: 'Montanha', icon: Mountain, end: false },
     { to: '/aluno/apostila', label: 'Apostila', icon: BookOpen, end: false },
     { to: '/historia', label: 'História', icon: Camera, end: false },
-    { to: '/aluno/perfil', label: 'Meu Perfil', icon: User, end: false },
+    { to: '/aluno/perfil', label: 'Perfil', icon: User, end: false },
   ];
 
   const links = isAdmin ? adminLinks : alunoLinks;

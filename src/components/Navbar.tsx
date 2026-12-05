@@ -12,6 +12,7 @@ import {
   ChevronDown,
   UserCheck,
   BookOpen,
+  Mountain,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { toast } from 'sonner';
@@ -120,6 +121,32 @@ export const Navbar: React.FC = () => {
                     <span>Mural</span>
                   </NavLink>
                   <NavLink
+                    to="/montanha"
+                    className={({ isActive }) =>
+                      `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-red-600/20 text-red-400 border border-red-500/30'
+                          : 'text-neutral-300 hover:text-white hover:bg-neutral-900'
+                      }`
+                    }
+                  >
+                    <Mountain className="w-4 h-4" />
+                    <span>Montanha</span>
+                  </NavLink>
+                  <NavLink
+                    to="/aluno/apostila"
+                    className={({ isActive }) =>
+                      `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-red-600/20 text-red-400 border border-red-500/30'
+                          : 'text-neutral-300 hover:text-white hover:bg-neutral-900'
+                      }`
+                    }
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Apostila & Quiz</span>
+                  </NavLink>
+                  <NavLink
                     to="/admin/configuracoes"
                     className={({ isActive }) =>
                       `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -148,6 +175,19 @@ export const Navbar: React.FC = () => {
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Meu Treino & Pagamento</span>
+                  </NavLink>
+                  <NavLink
+                    to="/montanha"
+                    className={({ isActive }) =>
+                      `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-red-600/20 text-red-400 border border-red-500/30'
+                          : 'text-neutral-300 hover:text-white hover:bg-neutral-900'
+                      }`
+                    }
+                  >
+                    <Mountain className="w-4 h-4" />
+                    <span>Montanha</span>
                   </NavLink>
                   <NavLink
                     to="/aluno/apostila"

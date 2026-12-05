@@ -50,6 +50,7 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
   const [observacoes, setObservacoes] = useState('');
   const [gerarMensalidade, setGerarMensalidade] = useState(true);
   const [valorMensalidade, setValorMensalidade] = useState(config.valor_mensalidade || '130.00');
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   useEffect(() => {
     if (config?.valor_mensalidade) {
@@ -61,6 +62,7 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEmailError(null);
 
     if (!nomeCompleto.trim() || nomeCompleto.trim().length < 3) {
       toast.error('O nome do aluno deve ter no mínimo 3 caracteres.');
@@ -96,9 +98,20 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
       setObservacoes('');
       setGerarMensalidade(true);
       setValorMensalidade(config.valor_mensalidade || '130.00');
+      setEmailError(null);
       onClose();
     } catch (err: any) {
-      // toast is already handled in hook, but in case
+      const msg = err?.message || '';
+      if (
+        err?.code === '23505' ||
+        msg.includes('23505') ||
+        msg.includes('profiles_email_key') ||
+        msg.toLowerCase().includes('duplicate key') ||
+        msg.includes('Este e-mail já está cadastrado no sistema.')
+      ) {
+        const mensagemAmigavel = 'Este e-mail já está cadastrado no sistema.';
+        setEmailError(mensagemAmigavel);
+      }
       console.error('Erro no cadastro:', err);
     }
   };
@@ -174,10 +187,18 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
                 id="email_aluno_input"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(null);
+                }}
                 placeholder="aluno@email.com"
-                className="w-full bg-[#1a1a1a] border border-[#2e2e2e] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-red-500 transition-colors"
+                className={`w-full bg-[#1a1a1a] border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none transition-colors ${
+                  emailError ? 'border-red-500 focus:border-red-500' : 'border-[#2e2e2e] focus:border-red-500'
+                }`}
               />
+              {emailError && (
+                <p className="text-xs text-red-400 font-semibold mt-1">{emailError}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
