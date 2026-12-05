@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaixaBJJ } from '../types/database';
 import { FaixaBadge } from './FaixaBadge';
 import { FAIXAS_BJJ } from '../lib/utils';
-import { X, UserPlus, Calendar, Phone, Mail, User, ShieldCheck } from 'lucide-react';
+import { useConfiguracoes } from '../hooks/useConfiguracoes';
+import { X, UserPlus, Calendar, Phone, Mail, User, ShieldCheck, DollarSign } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface NovoAlunoModalProps {
@@ -16,6 +17,9 @@ interface NovoAlunoModalProps {
     faixa_atual: FaixaBJJ;
     graus: number;
     observacoes?: string;
+    gerar_mensalidade?: boolean;
+    valor_mensalidade?: number;
+    dia_vencimento?: number;
   }) => Promise<any>;
   isSubmitting?: boolean;
 }
@@ -35,6 +39,7 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
   isSubmitting = false,
 }) => {
   const hoje = new Date().toISOString().split('T')[0];
+  const { config } = useConfiguracoes();
 
   const [nomeCompleto, setNomeCompleto] = useState('');
   const [email, setEmail] = useState('');
@@ -43,6 +48,14 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
   const [faixaAtual, setFaixaAtual] = useState<FaixaBJJ>('branca');
   const [graus, setGraus] = useState<number>(0);
   const [observacoes, setObservacoes] = useState('');
+  const [gerarMensalidade, setGerarMensalidade] = useState(true);
+  const [valorMensalidade, setValorMensalidade] = useState(config.valor_mensalidade || '130.00');
+
+  useEffect(() => {
+    if (config?.valor_mensalidade) {
+      setValorMensalidade(config.valor_mensalidade);
+    }
+  }, [config?.valor_mensalidade]);
 
   if (!isOpen) return null;
 
@@ -68,6 +81,9 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
         faixa_atual: faixaAtual,
         graus,
         observacoes: observacoes.trim() || undefined,
+        gerar_mensalidade: gerarMensalidade,
+        valor_mensalidade: parseFloat(valorMensalidade) || parseFloat(config.valor_mensalidade) || 130,
+        dia_vencimento: parseInt(config.dia_vencimento || '10', 10) || 10,
       });
 
       // Reset form
@@ -78,6 +94,8 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
       setFaixaAtual('branca');
       setGraus(0);
       setObservacoes('');
+      setGerarMensalidade(true);
+      setValorMensalidade(config.valor_mensalidade || '130.00');
       onClose();
     } catch (err: any) {
       // toast is already handled in hook, but in case
@@ -283,9 +301,41 @@ export const NovoAlunoModal: React.FC<NovoAlunoModalProps> = ({
             />
           </div>
 
+          {/* Cobrança Inicial Sugerida */}
+          <div className="p-3.5 rounded-lg bg-[#181818] border border-[#2a2a2a] space-y-2.5">
+            <label className="flex items-center gap-2 text-xs font-semibold text-neutral-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gerarMensalidade}
+                onChange={(e) => setGerarMensalidade(e.target.checked)}
+                className="w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-red-600 focus:ring-red-500"
+              />
+              <span>Gerar 1ª mensalidade automaticamente na matrícula</span>
+            </label>
+
+            {gerarMensalidade && (
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1">
+                  <DollarSign className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={valorMensalidade}
+                    onChange={(e) => setValorMensalidade(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#111] border border-[#2e2e2e] text-xs font-bold font-mono text-white focus:outline-none focus:border-red-500"
+                  />
+                </div>
+                <span className="text-[11px] text-neutral-400">
+                  Vencimento dia {config.dia_vencimento || '10'}
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="p-3 rounded-lg bg-neutral-900/60 border border-neutral-800 text-[11px] text-neutral-400 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>Este aluno será registrado com a flag de <strong>aluno real</strong> e não será apagado na limpeza de dados de teste.</span>
+            <span>Este aluno será registrado no Supabase com isolamento estrito via RLS.</span>
           </div>
 
           {/* Ações */}

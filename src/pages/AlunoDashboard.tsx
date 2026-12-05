@@ -11,7 +11,7 @@ import { StatusIndicator } from '../components/StatusIndicator';
 import { SkeletonList } from '../components/SkeletonLoader';
 import { GraduacaoMountainMap } from '../components/GraduacaoMountainMap';
 import { formatCurrencyBRL, formatDateBR } from '../lib/utils';
-import { FaixaBJJ } from '../types/database';
+import { ACADEMIA_INFO, FaixaBJJ } from '../types/database';
 import {
   ShieldCheck,
   CreditCard,
@@ -124,7 +124,7 @@ export const AlunoDashboard: React.FC = () => {
   const ultimaMensalidade = pagamentos.length > 0 ? pagamentos[0] : null;
   const statusAtual = ultimaMensalidade ? ultimaMensalidade.status : 'pago';
   const isEmDia = statusAtual === 'pago';
-  const valorIndividual = ultimaMensalidade?.valor || config.valor_mensalidade || 180;
+  const valorIndividual = ultimaMensalidade?.valor || config.valor_mensalidade || 130;
   const dataVencimentoIndividual =
     ultimaMensalidade?.data_vencimento ||
     new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().split('T')[0];
@@ -204,8 +204,19 @@ export const AlunoDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Selo de Acesso Privado e Link para História */}
+          {/* Selo de Acesso Privado e Links Rápidos */}
           <div className="flex flex-wrap items-center gap-2 shrink-0 sm:self-center">
+            <Link
+              to="/aluno/apostila"
+              className="px-3.5 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 border border-red-500/60 transition-all flex items-center gap-2 text-white shadow-red-glow"
+              title="Estudar os 15 Mandamentos, Pontuação, Dicionário BJJ e Quiz"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="text-xs font-bold font-['Oswald',sans-serif] uppercase tracking-wider">
+                Apostila & Quiz
+              </span>
+            </Link>
+
             <Link
               to="/historia"
               className="px-3.5 py-2.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-red-600/60 transition-all flex items-center gap-2 text-neutral-200 hover:text-white"
@@ -372,6 +383,7 @@ export const AlunoDashboard: React.FC = () => {
 
       {/* 3. CAMINHO DA GRADUAÇÃO: INFOGRÁFICO INTERATIVO DA MONTANHA */}
       <GraduacaoMountainMap
+        alunoId={currentAluno?.id}
         faixaAtual={faixaAtual}
         graus={grausAtuais}
         dataInicio={currentAluno?.data_inicio}
@@ -487,9 +499,12 @@ export const AlunoDashboard: React.FC = () => {
 
           <div className="w-full space-y-2 pt-3 border-t border-neutral-800">
             <div className="flex items-center justify-center gap-2 text-xs text-neutral-300 font-mono">
-              <Phone className="w-3.5 h-3.5 text-red-500" />
-              <span>(21) 99154-5136</span>
+              <Phone className="w-3.5 h-3.5 text-red-500 shrink-0" />
+              <span>{ACADEMIA_INFO.telefones}</span>
             </div>
+            <p className="text-[10px] text-neutral-500 leading-snug">
+              CNPJ: {ACADEMIA_INFO.cnpj}
+            </p>
 
             <Link
               to="/historia"

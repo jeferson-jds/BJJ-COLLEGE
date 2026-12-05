@@ -254,11 +254,6 @@ export const CheckInModule: React.FC<CheckInModuleProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-white truncate">{nome}</span>
-                      {aluno.is_demo && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-neutral-800 text-neutral-400 border border-neutral-700 uppercase font-mono">
-                          Demo
-                        </span>
-                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <FaixaBadge

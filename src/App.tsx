@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { BottomNavigation } from './components/BottomNavigation';
+import { Footer } from './components/Footer';
 import { AdminRoute, AlunoRoute, AuthenticatedRoute } from './components/ProtectedRoute';
 import { SplashScreen } from './components/SplashScreen';
 import { FuturisticWatermark } from './components/FuturisticWatermark';
@@ -20,6 +21,7 @@ import { AdminAvisos } from './pages/AdminAvisos';
 import { AdminConfiguracoes } from './pages/AdminConfiguracoes';
 import { AlunoDashboard } from './pages/AlunoDashboard';
 import { AlunoPerfil } from './pages/AlunoPerfil';
+import { AlunoApostila } from './pages/AlunoApostila';
 import { HistoriaGaleria } from './pages/HistoriaGaleria';
 
 const RootRedirect: React.FC = () => {
@@ -84,6 +86,7 @@ const AppContent: React.FC = () => {
           {/* Rotas Protegidas do Aluno */}
           <Route element={<AlunoRoute />}>
             <Route path="/aluno" element={<AlunoDashboard />} />
+            <Route path="/aluno/apostila" element={<AlunoApostila />} />
             <Route path="/aluno/perfil" element={<AlunoPerfil />} />
           </Route>
 
@@ -98,6 +101,9 @@ const AppContent: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      {/* Rodapé Institucional Oficial */}
+      <Footer />
 
       {/* Barra de Navegação Mobile */}
       {user && (

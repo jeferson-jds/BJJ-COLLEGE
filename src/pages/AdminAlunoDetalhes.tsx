@@ -8,7 +8,9 @@ import { StatusIndicator } from '../components/StatusIndicator';
 import { Modal } from '../components/Modal';
 import { SkeletonCard } from '../components/SkeletonLoader';
 import { GraduacaoModal } from '../components/GraduacaoModal';
+import { CurriculoGamificadoPanel } from '../components/CurriculoGamificadoPanel';
 import { useCheckIn } from '../hooks/useCheckIn';
+import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { MetodoPagamento, StatusPagamento } from '../types/database';
 import { formatCurrencyBRL, formatDateBR } from '../lib/utils';
 import {
@@ -29,6 +31,7 @@ const AdminAlunoDetalhesView: React.FC = () => {
   const { useAlunoById, useGraduacoesByAluno, graduarAluno, isGraduando, updateAluno, isUpdating } = useAlunos();
   const { usePagamentosByAlunoId, marcarComoPago, registrarPagamento, isRegistrando } = usePagamentos();
   const { isAlunoPresente, toggleCheckIn, isToggling } = useCheckIn();
+  const { config } = useConfiguracoes();
 
   const { data: aluno, isLoading: loadingAluno, refetch: refetchAluno } = useAlunoById(id);
   const { data: graduacoes = [], refetch: refetchGraduacoes } = useGraduacoesByAluno(id);
@@ -43,12 +46,19 @@ const AdminAlunoDetalhesView: React.FC = () => {
 
   // Formulário Pagamento
   const [mesRef, setMesRef] = useState(new Date().toISOString().slice(0, 7));
-  const [valorPag, setValorPag] = useState('180.00');
+  const [valorPag, setValorPag] = useState(config.valor_mensalidade || '130.00');
   const [statusPag, setStatusPag] = useState<StatusPagamento>('pago');
   const [metodoPag, setMetodoPag] = useState<MetodoPagamento>('pix');
-  const [vencimentoPag, setVencimentoPag] = useState(
-    new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().split('T')[0]
-  );
+  const [vencimentoPag, setVencimentoPag] = useState(() => {
+    const dia = parseInt(config.dia_vencimento || '10', 10) || 10;
+    return new Date(new Date().getFullYear(), new Date().getMonth(), dia).toISOString().split('T')[0];
+  });
+
+  React.useEffect(() => {
+    if (config?.valor_mensalidade) {
+      setValorPag(config.valor_mensalidade);
+    }
+  }, [config?.valor_mensalidade]);
 
   // Formulário Editar Cadastro
   const [editAtivo, setEditAtivo] = useState(true);
@@ -94,7 +104,7 @@ const AdminAlunoDetalhesView: React.FC = () => {
       await registrarPagamento({
         aluno_id: id,
         mes_referencia: mesRef,
-        valor: parseFloat(valorPag) || 180,
+        valor: parseFloat(valorPag) || parseFloat(config.valor_mensalidade) || 130,
         status: statusPag,
         data_vencimento: vencimentoPag,
         data_pagamento: statusPag === 'pago' ? new Date().toISOString().split('T')[0] : null,
@@ -381,6 +391,16 @@ const AdminAlunoDetalhesView: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Avaliação Técnica Gamificada (Currículo Oficial por Faixa) */}
+      <div className="bg-[#141414] p-6 rounded-2xl border border-neutral-800 shadow-xl">
+        <CurriculoGamificadoPanel
+          alunoId={aluno.id}
+          faixaAtual={aluno.faixa_atual}
+          editable={true}
+          titulo="Avaliação do Professor • Marcar Técnicas Dominadas"
+        />
       </div>
 
       {/* MODAL: GRADUAR ALUNO COM GRAUS OU FAIXA */}

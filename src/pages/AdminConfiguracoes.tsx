@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { supabase } from '../lib/supabase';
+import { ACADEMIA_INFO } from '../types/database';
 import {
   Settings,
   QrCode,
@@ -16,6 +17,7 @@ import {
   Database,
   Code2,
   Phone,
+  MapPin,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -24,9 +26,9 @@ export const AdminConfiguracoes: React.FC = () => {
 
   // Estados gerais
   const [chavePix, setChavePix] = useState(config.chave_pix || '21991545136');
-  const [valorMensalidade, setValorMensalidade] = useState(config.valor_mensalidade || '180.00');
+  const [valorMensalidade, setValorMensalidade] = useState(config.valor_mensalidade || '130.00');
   const [diaVencimento, setDiaVencimento] = useState(config.dia_vencimento || '10');
-  const [nomeAcademia, setNomeAcademia] = useState(config.nome_academia || 'BJJ College');
+  const [nomeAcademia, setNomeAcademia] = useState(config.nome_academia || ACADEMIA_INFO.nome);
   const [nomeProfessor, setNomeProfessor] = useState(config.nome_professor || 'Rogério');
   const [copied, setCopied] = useState(false);
 
@@ -38,7 +40,7 @@ export const AdminConfiguracoes: React.FC = () => {
     return localStorage.getItem('bjj_professor_titulo') || 'Faixa Preta 4º Grau • Líder da Família Gorillaz';
   });
   const [professorTelefone, setProfessorTelefone] = useState<string>(() => {
-    return localStorage.getItem('bjj_professor_telefone') || '(21) 99154-5136';
+    return localStorage.getItem('bjj_professor_telefone') || ACADEMIA_INFO.telefones;
   });
   const [professorBio, setProfessorBio] = useState<string>(() => {
     return (
@@ -56,9 +58,9 @@ export const AdminConfiguracoes: React.FC = () => {
   useEffect(() => {
     if (config) {
       setChavePix(config.chave_pix || '21991545136');
-      setValorMensalidade(config.valor_mensalidade || '180.00');
+      setValorMensalidade(config.valor_mensalidade || '130.00');
       setDiaVencimento(config.dia_vencimento || '10');
-      setNomeAcademia(config.nome_academia || 'BJJ College');
+      setNomeAcademia(config.nome_academia || ACADEMIA_INFO.nome);
       setNomeProfessor(config.nome_professor || 'Rogério');
     }
   }, [config]);
@@ -327,7 +329,7 @@ CREATE POLICY "Admin upload fotos" ON storage.objects
                   type="text"
                   value={professorTelefone}
                   onChange={(e) => setProfessorTelefone(e.target.value)}
-                  placeholder="(21) 99154-5136"
+                  placeholder={ACADEMIA_INFO.telefones}
                   className="w-full pl-10 pr-3 py-2.5 text-sm rounded-xl border border-neutral-700 bg-[#0f0f0f] outline-none focus:ring-2 focus:ring-red-600 font-mono text-white"
                 />
               </div>
@@ -386,6 +388,21 @@ CREATE POLICY "Admin upload fotos" ON storage.objects
                   className="w-full p-2.5 text-sm rounded-xl border border-neutral-700 bg-[#0f0f0f] outline-none focus:ring-2 focus:ring-red-600 font-semibold text-white"
                   required
                 />
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#0f0f0f] border border-neutral-800 space-y-1.5 text-xs">
+                <p className="font-bold text-neutral-200 flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-red-500" />
+                  <span>CNPJ: {ACADEMIA_INFO.cnpj}</span>
+                </p>
+                <p className="text-neutral-400 flex items-start gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+                  <span>{ACADEMIA_INFO.endereco}</span>
+                </p>
+                <p className="text-neutral-300 font-mono flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                  <span>Tel: {ACADEMIA_INFO.telefones}</span>
+                </p>
               </div>
             </div>
 

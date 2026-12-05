@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ACERVO_HISTORICO, FotoAcervo } from '../data/acervoHistorico';
 import { useConfiguracoes } from '../hooks/useConfiguracoes';
+import { ACADEMIA_INFO } from '../types/database';
 import {
   History,
   Camera,
@@ -20,6 +21,8 @@ import {
   Phone,
   Heart,
   Quote,
+  MapPin,
+  Building2,
 } from 'lucide-react';
 
 type CategoriaFiltro = 'todas' | 'primeiros_alunos' | 'treinos_raiz' | 'graduacoes' | 'competicoes' | 'mestre';
@@ -249,26 +252,40 @@ export const HistoriaGaleria: React.FC = () => {
               </div>
 
               <div className="space-y-2.5 pt-2">
-                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <Phone className="w-4 h-4 text-emerald-500" />
+                    <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
                     <div>
                       <span className="text-[10px] uppercase font-bold text-neutral-400 block">
-                        WhatsApp Oficial
+                        Telefones / WhatsApp Oficial
                       </span>
                       <span className="text-xs font-bold text-white font-mono">
-                        (21) 99154-5136
+                        {ACADEMIA_INFO.telefones}
                       </span>
                     </div>
                   </div>
                   <a
-                    href="https://wa.me/5521991545136"
+                    href={`https://wa.me/${ACADEMIA_INFO.whatsappPrincipal}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold font-['Oswald',sans-serif] uppercase tracking-wider transition-colors"
+                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold font-['Oswald',sans-serif] uppercase tracking-wider transition-colors shrink-0"
                   >
                     Chamar
                   </a>
+                </div>
+
+                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-neutral-400 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-red-500" />
+                    Endereço da Matriz
+                  </span>
+                  <span className="text-xs text-neutral-200 block leading-relaxed">
+                    {ACADEMIA_INFO.endereco}
+                  </span>
+                  <span className="text-[10px] text-neutral-500 font-mono flex items-center gap-1 pt-0.5">
+                    <Building2 className="w-3 h-3 text-red-500" />
+                    CNPJ: {ACADEMIA_INFO.cnpj}
+                  </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800">
@@ -276,10 +293,10 @@ export const HistoriaGaleria: React.FC = () => {
                     Chave PIX da Academia
                   </span>
                   <span className="text-xs font-bold text-white font-mono block mt-0.5">
-                    21991545136 (Telefone)
+                    {config?.chave_pix || '21991545136'} (Telefone)
                   </span>
                   <span className="text-[10px] text-neutral-500">
-                    Titular: Rogério • Família Gorillaz BJJ
+                    Titular: {config?.nome_professor || 'Rogério'} • {ACADEMIA_INFO.nome}
                   </span>
                 </div>
               </div>

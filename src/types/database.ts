@@ -134,6 +134,46 @@ export interface Configuracao {
   updated_at: string;
 }
 
+export type FaixaCurriculo =
+  | 'cinza_amarela'
+  | 'laranja'
+  | 'verde'
+  | 'azul'
+  | 'roxa'
+  | 'marrom'
+  | 'preta';
+
+export interface TecnicaCurriculo {
+  id: string;
+  faixa: FaixaCurriculo;
+  ordem: number;
+  titulo: string;
+  categoria: string;
+  created_at?: string;
+}
+
+export interface AlunoTecnica {
+  id: string;
+  aluno_id: string;
+  tecnica_id: string;
+  dominada: boolean;
+  avaliado_em?: string | null;
+  avaliado_por?: string | null;
+  created_at?: string;
+}
+
+export const ACADEMIA_INFO = {
+  nome: 'Família Gorillaz Jiu-Jitsu',
+  marca: 'BJJ College',
+  cnpj: '22.364.355/0001-00',
+  endereco: 'Rua Eugene Warming 160, Praia do Rosa - Tauá, Ilha do Governador - RJ, CEP 21.920-005',
+  telefones: '(21) 96751-1254 / (21) 99666-9233',
+  telefonePrincipal: '(21) 96751-1254',
+  telefoneSecundario: '(21) 99666-9233',
+  whatsappPrincipal: '5521967511254',
+  whatsappSecundario: '5521996669233',
+} as const;
+
 // Configurações chave do sistema
 export interface BJJCollegeConfig {
   chave_pix: string;
@@ -145,9 +185,9 @@ export interface BJJCollegeConfig {
 
 export const DEFAULT_CONFIG: BJJCollegeConfig = {
   chave_pix: '21991545136',
-  valor_mensalidade: '180.00',
+  valor_mensalidade: '130.00',
   dia_vencimento: '10',
-  nome_academia: 'BJJ College',
+  nome_academia: 'Família Gorillaz Jiu-Jitsu',
   nome_professor: 'Rogério',
 };
 
@@ -233,6 +273,22 @@ export interface SupabaseDatabase {
         Row: Configuracao;
         Insert: { chave: string; valor?: string | null };
         Update: Partial<Configuracao>;
+      };
+      tecnicas_curriculo: {
+        Row: TecnicaCurriculo;
+        Insert: Omit<TecnicaCurriculo, 'id' | 'created_at'>;
+        Update: Partial<TecnicaCurriculo>;
+      };
+      aluno_tecnicas: {
+        Row: AlunoTecnica;
+        Insert: {
+          aluno_id: string;
+          tecnica_id: string;
+          dominada?: boolean;
+          avaliado_em?: string | null;
+          avaliado_por?: string | null;
+        };
+        Update: Partial<AlunoTecnica>;
       };
     };
   };

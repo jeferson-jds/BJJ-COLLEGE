@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   User,
   Camera,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
@@ -27,6 +28,7 @@ export const BottomNavigation: React.FC = () => {
 
   const alunoLinks = [
     { to: '/aluno', label: 'Início', icon: ShieldCheck, end: true },
+    { to: '/aluno/apostila', label: 'Apostila', icon: BookOpen, end: false },
     { to: '/historia', label: 'História', icon: Camera, end: false },
     { to: '/aluno/perfil', label: 'Meu Perfil', icon: User, end: false },
   ];

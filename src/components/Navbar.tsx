@@ -9,15 +9,15 @@ import {
   ShieldCheck,
   User,
   LogOut,
-  Flame,
   ChevronDown,
   UserCheck,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { toast } from 'sonner';
 
 export const Navbar: React.FC = () => {
-  const { user, profile, isAdmin, isAluno, signOut, isDemoMode, switchMockUser } = useAuth();
+  const { user, profile, isAdmin, isAluno, signOut } = useAuth();
   const navigate = useNavigate();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
@@ -33,70 +33,6 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-neutral-950 text-white border-b border-neutral-800 shadow-md">
-      {/* Barra de ambiente demo / rápida troca de perfil de teste */}
-      {isDemoMode && (
-        <div className="bg-neutral-900 border-b border-neutral-800/80 px-4 py-1.5 text-xs text-neutral-300">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                MODO DEMO / TESTE
-              </span>
-              <span className="hidden sm:inline text-neutral-400">
-                Alternar perfil com 1 clique:
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  switchMockUser('admin');
-                  toast.success('Conectado como Prof. Rogério (Admin)');
-                  navigate('/admin');
-                }}
-                className={`px-2.5 py-0.5 rounded text-xs transition-colors font-medium ${
-                  isAdmin
-                    ? 'bg-red-600 text-white font-bold shadow-xs'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200'
-                }`}
-              >
-                🥋 Prof. Rogério (Admin)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  switchMockUser('aluno1');
-                  toast.success('Conectado como Lucas Gracie (Aluno Faixa Azul)');
-                  navigate('/aluno');
-                }}
-                className={`px-2.5 py-0.5 rounded text-xs transition-colors font-medium ${
-                  isAluno && user?.email === 'lucas.gracie@email.com'
-                    ? 'bg-blue-600 text-white font-bold shadow-xs'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200'
-                }`}
-              >
-                👤 Lucas (Aluno)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  switchMockUser('aluno2');
-                  toast.success('Conectado como Beatriz Silva (Aluno Pendente)');
-                  navigate('/aluno');
-                }}
-                className={`hidden sm:inline-block px-2.5 py-0.5 rounded text-xs transition-colors font-medium ${
-                  isAluno && user?.email === 'beatriz.silva@email.com'
-                    ? 'bg-amber-600 text-white font-bold shadow-xs'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200'
-                }`}
-              >
-                ⚠️ Beatriz (Inadimplente)
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Barra de Navegação Principal */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
@@ -212,6 +148,19 @@ export const Navbar: React.FC = () => {
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Meu Treino & Pagamento</span>
+                  </NavLink>
+                  <NavLink
+                    to="/aluno/apostila"
+                    className={({ isActive }) =>
+                      `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-red-600/20 text-red-400 border border-red-500/30'
+                          : 'text-neutral-300 hover:text-white hover:bg-neutral-900'
+                      }`
+                    }
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Apostila & Quiz</span>
                   </NavLink>
                   <NavLink
                     to="/aluno/perfil"

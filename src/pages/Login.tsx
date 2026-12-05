@@ -5,7 +5,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { loginSchema, LoginFormData } from '../lib/validators';
 import { useAuth } from '../hooks/useAuth';
 import { Logo } from '../components/Logo';
-import { Lock, Mail, ShieldAlert, ArrowRight } from 'lucide-react';
+import { ACADEMIA_INFO } from '../types/database';
+import { Lock, Mail, ShieldAlert, ArrowRight, MapPin, Phone, Building2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const Login: React.FC = () => {
@@ -140,7 +141,7 @@ export const Login: React.FC = () => {
           </form>
 
           {/* Links Secundários */}
-          <div className="mt-6 pt-5 border-t border-neutral-800 text-center">
+          <div className="mt-6 pt-5 border-t border-neutral-800 text-center space-y-3">
             <p className="text-xs text-neutral-400">
               Recebeu convite do Prof. Rogério?{' '}
               <Link
@@ -150,6 +151,21 @@ export const Login: React.FC = () => {
                 Primeiro Acesso
               </Link>
             </p>
+
+            <div className="pt-3 border-t border-neutral-800/70 text-[11px] text-neutral-500 space-y-1">
+              <p className="font-semibold text-neutral-300 flex items-center justify-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-red-500" />
+                <span>{ACADEMIA_INFO.nome} • CNPJ: {ACADEMIA_INFO.cnpj}</span>
+              </p>
+              <p className="flex items-center justify-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                <span>{ACADEMIA_INFO.endereco}</span>
+              </p>
+              <p className="flex items-center justify-center gap-1.5 font-mono text-neutral-400">
+                <Phone className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                <span>Tel: {ACADEMIA_INFO.telefones}</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>

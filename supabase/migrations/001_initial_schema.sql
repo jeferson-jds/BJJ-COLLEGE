@@ -111,9 +111,9 @@ CREATE TABLE IF NOT EXISTS configuracoes (
 -- Inserir configurações padrão da BJJ College
 INSERT INTO configuracoes (chave, valor) VALUES
   ('chave_pix', '21991545136'),
-  ('valor_mensalidade', '180.00'),
+  ('valor_mensalidade', '130.00'),
   ('dia_vencimento', '10'),
-  ('nome_academia', 'BJJ College'),
+  ('nome_academia', 'Família Gorillaz Jiu-Jitsu'),
   ('nome_professor', 'Rogério')
 ON CONFLICT (chave) DO NOTHING;
 

@@ -1,16 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, Link } from 'react-router-dom';
 import { novoAlunoSchema, NovoAlunoFormData } from '../lib/validators';
 import { useAlunos } from '../hooks/useAlunos';
+import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { FaixaBJJ } from '../types/database';
 import { FAIXAS_BJJ } from '../lib/utils';
-import { UserPlus, ArrowLeft, Send, User, Mail, Phone, Calendar, ShieldCheck } from 'lucide-react';
+import { UserPlus, ArrowLeft, Send, User, Mail, Phone, Calendar, ShieldCheck, DollarSign } from 'lucide-react';
 
 export const AdminAlunoNovo: React.FC = () => {
   const navigate = useNavigate();
   const { createAluno, isCreating } = useAlunos();
+  const { config } = useConfiguracoes();
+  const [gerarMensalidade, setGerarMensalidade] = useState(true);
+  const [valorMensalidade, setValorMensalidade] = useState(config.valor_mensalidade || '130.00');
+
+  useEffect(() => {
+    if (config?.valor_mensalidade) {
+      setValorMensalidade(config.valor_mensalidade);
+    }
+  }, [config?.valor_mensalidade]);
 
   const {
     register,
@@ -31,7 +41,12 @@ export const AdminAlunoNovo: React.FC = () => {
 
   const onSubmit = async (data: NovoAlunoFormData) => {
     try {
-      await createAluno(data);
+      await createAluno({
+        ...data,
+        gerar_mensalidade: gerarMensalidade,
+        valor_mensalidade: parseFloat(valorMensalidade) || parseFloat(config.valor_mensalidade) || 130,
+        dia_vencimento: parseInt(config.dia_vencimento || '10', 10) || 10,
+      });
       navigate('/admin/alunos');
     } catch {
       // toast tratado no hook
@@ -171,6 +186,38 @@ export const AdminAlunoNovo: React.FC = () => {
               {...register('observacoes')}
               className="w-full p-3 rounded-xl border border-neutral-700 bg-[#0f0f0f] text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none text-white placeholder:text-neutral-500"
             />
+          </div>
+
+          {/* Cobrança Inicial Sugerida */}
+          <div className="p-4 rounded-xl bg-[#0f0f0f] border border-neutral-800 space-y-3">
+            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gerarMensalidade}
+                onChange={(e) => setGerarMensalidade(e.target.checked)}
+                className="w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-red-600 focus:ring-red-500"
+              />
+              <span>Gerar 1ª Mensalidade na Matrícula (Valor Padrão R$ {config.valor_mensalidade || '130.00'})</span>
+            </label>
+
+            {gerarMensalidade && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div className="relative">
+                  <DollarSign className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={valorMensalidade}
+                    onChange={(e) => setValorMensalidade(e.target.value)}
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-neutral-700 bg-[#141414] text-sm font-bold font-mono text-white focus:ring-2 focus:ring-red-600 outline-none"
+                  />
+                </div>
+                <span className="text-xs text-neutral-400">
+                  Vencimento automático no dia {config.dia_vencimento || '10'} do mês de ingresso.
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Aviso de Segurança */}

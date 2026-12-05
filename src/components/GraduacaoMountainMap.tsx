@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaixaBJJ } from '../types/database';
 import { FaixaBadge } from './FaixaBadge';
+import { CurriculoGamificadoPanel } from './CurriculoGamificadoPanel';
 import {
   Mountain,
   Maximize2,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 interface GraduacaoMountainMapProps {
+  alunoId?: string;
   faixaAtual?: FaixaBJJ;
   graus?: number;
   dataInicio?: string;
@@ -118,6 +120,7 @@ const ORDEM_PESO: Record<string, number> = {
 };
 
 export const GraduacaoMountainMap: React.FC<GraduacaoMountainMapProps> = ({
+  alunoId,
   faixaAtual = 'branca',
   graus = 0,
 }) => {
@@ -325,6 +328,16 @@ export const GraduacaoMountainMap: React.FC<GraduacaoMountainMapProps> = ({
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Currículo Técnico Oficial Gamificado (XP, Medalhas e Checklist) */}
+      <div className="relative z-10 pt-2 border-t border-neutral-800/80">
+        <CurriculoGamificadoPanel
+          alunoId={alunoId}
+          faixaAtual={faixaAtual}
+          editable={false}
+          titulo="Currículo Técnico Oficial • Barra de XP & Conquistas"
+        />
       </div>
 
       {/* Modal Lightbox / Tela Cheia do Infográfico */}

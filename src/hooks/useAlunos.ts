@@ -12,6 +12,9 @@ export interface NovoAlunoPayload {
   faixa_atual: FaixaBJJ;
   graus?: number; // 0 a 4
   observacoes?: string;
+  gerar_mensalidade?: boolean;
+  valor_mensalidade?: number;
+  dia_vencimento?: number;
 }
 
 export interface GraduarAlunoPayload {
@@ -155,8 +158,32 @@ export function useAlunos() {
         tipo: 'faixa',
         data: payload.data_inicio,
         professor_id: profile?.id || null,
-        observacoes: 'Matrícula e graduação inicial na BJJ College',
+        observacoes: 'Matrícula e graduação inicial na Família Gorillaz Jiu-Jitsu',
       });
+
+      // 3b. Se solicitado, gera a 1ª mensalidade com o valor oficial sugerido (padrão R$ 130,00)
+      if (payload.gerar_mensalidade && (newAluno as any)?.id) {
+        const valorCobranca = payload.valor_mensalidade && payload.valor_mensalidade > 0
+          ? payload.valor_mensalidade
+          : 130.0;
+        const mesRef = payload.data_inicio.slice(0, 7);
+        const [anoStr, mesStr] = mesRef.split('-');
+        const diaVenc = String(Math.min(28, Math.max(1, payload.dia_vencimento || 10))).padStart(2, '0');
+        const dataVencimento = `${anoStr}-${mesStr}-${diaVenc}`;
+
+        const { error: pagErr } = await (supabase.from('pagamentos') as any).insert({
+          aluno_id: (newAluno as any).id,
+          mes_referencia: mesRef,
+          valor: valorCobranca,
+          status: 'pendente',
+          data_vencimento: dataVencimento,
+        });
+        if (pagErr) {
+          console.warn('Aviso ao lançar mensalidade inicial:', pagErr.message);
+        } else {
+          queryClient.invalidateQueries({ queryKey: ['pagamentos'] });
+        }
+      }
 
       // 4. Disparar Edge function de convite por email caso configurada
       try {

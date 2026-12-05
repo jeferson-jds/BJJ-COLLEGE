@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { Aluno, Profile, RoleUsuario } from '../types/database';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export interface AuthUser {
   id: string;
@@ -17,8 +17,6 @@ interface AuthContextType {
   isAluno: boolean;
   alunoData: Aluno | null;
   isLoading: boolean;
-  isDemoMode?: boolean;
-  switchMockUser?: (target: any) => void;
   signIn: (email: string, senha: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   updateProfilePhoto: (photoUrl: string) => Promise<void>;
@@ -36,6 +34,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Inicializa sessão real via Supabase
   const initSession = async () => {
+    if (!isSupabaseConfigured) {
+      setUser(null);
+      setProfile(null);
+      setRole(null);
+      setAlunoData(null);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -116,6 +122,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signIn = async (email: string, senha: string): Promise<{ error?: string }> => {
+    if (!isSupabaseConfigured) {
+      return {
+        error: 'Autenticação indisponível: configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.',
+      };
+    }
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({

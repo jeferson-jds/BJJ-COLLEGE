@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { usePagamentos } from '../hooks/usePagamentos';
 import { useAlunos } from '../hooks/useAlunos';
+import { useConfiguracoes } from '../hooks/useConfiguracoes';
 import { StatusIndicator } from '../components/StatusIndicator';
 import { Modal } from '../components/Modal';
 import { SkeletonList } from '../components/SkeletonLoader';
@@ -39,17 +40,31 @@ const AdminPagamentosView: React.FC = () => {
   } = usePagamentos(mesFiltro || undefined);
 
   const { alunos } = useAlunos();
+  const { config } = useConfiguracoes();
 
   // Modal Novo Pagamento
   const [modalNovo, setModalNovo] = useState(false);
   const [novoAlunoId, setNovoAlunoId] = useState('');
   const [novoMesRef, setNovoMesRef] = useState(currentMonth);
-  const [novoValor, setNovoValor] = useState('180.00');
+  const [novoValor, setNovoValor] = useState(config.valor_mensalidade || '130.00');
   const [novoStatus, setNovoStatus] = useState<StatusPagamento>('pendente');
   const [novoMetodo, setNovoMetodo] = useState<MetodoPagamento>('pix');
-  const [novoVencimento, setNovoVencimento] = useState(
-    new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().split('T')[0]
-  );
+  const [novoVencimento, setNovoVencimento] = useState(() => {
+    const dia = parseInt(config.dia_vencimento || '10', 10) || 10;
+    return new Date(new Date().getFullYear(), new Date().getMonth(), dia).toISOString().split('T')[0];
+  });
+
+  React.useEffect(() => {
+    if (config?.valor_mensalidade) {
+      setNovoValor(config.valor_mensalidade);
+    }
+    if (config?.dia_vencimento) {
+      const dia = parseInt(config.dia_vencimento, 10) || 10;
+      setNovoVencimento(
+        new Date(new Date().getFullYear(), new Date().getMonth(), dia).toISOString().split('T')[0]
+      );
+    }
+  }, [config?.valor_mensalidade, config?.dia_vencimento]);
 
   const pagamentosFiltrados = useMemo(() => {
     return pagamentos.filter((p) => {
@@ -82,7 +97,7 @@ const AdminPagamentosView: React.FC = () => {
       await registrarPagamento({
         aluno_id: novoAlunoId,
         mes_referencia: novoMesRef,
-        valor: parseFloat(novoValor) || 180,
+        valor: parseFloat(novoValor) || parseFloat(config.valor_mensalidade) || 130,
         status: novoStatus,
         data_vencimento: novoVencimento,
         data_pagamento: novoStatus === 'pago' ? new Date().toISOString().split('T')[0] : null,
