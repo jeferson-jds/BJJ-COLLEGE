@@ -709,35 +709,40 @@ ON CONFLICT (faixa, ordem) DO UPDATE
       categoria = EXCLUDED.categoria;
 
 -- ==============================================================================
--- PARTE 5: PERMISSÃO DE ADMIN PARA familiagorillaz01@gmail.com
+-- PARTE 5: PERMISSÃO DE ADMIN (familiagorillaz01@gmail.com e jeferson.jds22@gmail.com)
 -- ==============================================================================
 
 -- Garante permissões de acesso nas tabelas/sequências do schema public (controladas via RLS)
 GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres, anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres, anon, authenticated, service_role;
 
--- Vincula profile e garante role = 'admin' para o usuário informado
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM auth.users WHERE id = 'dc1a512a-eaa3-4051-a498-574227e8be0b') THEN
-    INSERT INTO public.profiles (user_id, email, nome_completo, status_convite, accepted_at)
-    VALUES (
-      'dc1a512a-eaa3-4051-a498-574227e8be0b',
-      'familiagorillaz01@gmail.com',
-      'Prof. Rogério',
-      'aceito',
-      now()
-    )
-    ON CONFLICT (email) DO UPDATE
-      SET user_id = EXCLUDED.user_id,
-          status_convite = 'aceito',
-          accepted_at = COALESCE(public.profiles.accepted_at, now()),
-          updated_at = now();
+-- Vincula profiles existentes em auth.users para os administradores
+INSERT INTO public.profiles (user_id, email, nome_completo, status_convite, accepted_at)
+SELECT
+  id,
+  email,
+  COALESCE(
+    raw_user_meta_data->>'nome_completo',
+    CASE
+      WHEN email = 'familiagorillaz01@gmail.com' THEN 'Prof. Rogério'
+      ELSE 'Administrador'
+    END
+  ),
+  'aceito',
+  now()
+FROM auth.users
+WHERE email IN ('familiagorillaz01@gmail.com', 'jeferson.jds22@gmail.com')
+ON CONFLICT (email) DO UPDATE
+  SET user_id = EXCLUDED.user_id,
+      status_convite = 'aceito',
+      accepted_at = COALESCE(public.profiles.accepted_at, now()),
+      updated_at = now();
 
-    INSERT INTO public.user_roles (user_id, role)
-    VALUES ('dc1a512a-eaa3-4051-a498-574227e8be0b', 'admin')
-    ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
-  ELSE
-    RAISE EXCEPTION 'Usuário dc1a512a-eaa3-4051-a498-574227e8be0b (familiagorillaz01@gmail.com) não encontrado em auth.users.';
-  END IF;
-END $$;
+-- Concede role = 'admin' buscando diretamente por email em auth.users
+INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'admin' FROM auth.users WHERE email = 'familiagorillaz01@gmail.com'
+ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
+
+INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'admin' FROM auth.users WHERE email = 'jeferson.jds22@gmail.com'
+ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
