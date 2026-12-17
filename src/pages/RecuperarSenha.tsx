@@ -22,7 +22,7 @@ export const RecuperarSenha: React.FC = () => {
   const onSubmit = async (data: RecuperarSenhaFormData) => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(data.email.trim(), {
-        redirectTo: `${window.location.origin}/primeiro-acesso`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) throw error;
 

@@ -64,6 +64,19 @@ export const recuperarSenhaSchema = z.object({
 
 export type RecuperarSenhaFormData = z.infer<typeof recuperarSenhaSchema>;
 
+// Esquema de Redefinição de Senha (/reset-password)
+export const resetPasswordSchema = z
+  .object({
+    novaSenha: senhaSchema,
+    confirmarSenha: z.string().min(1, 'Confirmação de senha é obrigatória.'),
+  })
+  .refine((data) => data.novaSenha === data.confirmarSenha, {
+    message: 'As senhas não coincidem.',
+    path: ['confirmarSenha'],
+  });
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+
 // Esquema de Novo Aluno (Área do Professor)
 export const novoAlunoSchema = z.object({
   nome_completo: nomeSchema,

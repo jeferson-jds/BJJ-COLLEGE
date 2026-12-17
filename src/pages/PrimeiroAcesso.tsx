@@ -44,7 +44,9 @@ export const PrimeiroAcesso: React.FC = () => {
 
         if (signUpError) {
           // Se o usuário já existe no Auth, tenta redefinir
-          const { error: resetError } = await supabase.auth.resetPasswordForEmail(data.email.trim());
+          const { error: resetError } = await supabase.auth.resetPasswordForEmail(data.email.trim(), {
+            redirectTo: `${window.location.origin}/reset-password`,
+          });
           if (resetError) throw signUpError;
           toast.info('Um link de confirmação foi enviado para seu e-mail.');
         }

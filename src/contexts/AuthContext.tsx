@@ -17,6 +17,8 @@ interface AuthContextType {
   isAluno: boolean;
   alunoData: Aluno | null;
   isLoading: boolean;
+  isPasswordRecovery: boolean;
+  clearPasswordRecovery: () => void;
   signIn: (email: string, senha: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   updateProfilePhoto: (photoUrl: string) => Promise<void>;
@@ -31,6 +33,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [role, setRole] = useState<RoleUsuario | null>(null);
   const [alunoData, setAlunoData] = useState<Aluno | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hash.includes('type=recovery');
+  });
 
   // Inicializa sessão real via Supabase
   const initSession = async () => {
@@ -105,7 +111,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     initSession();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
+      }
+
       if (session?.user) {
         initSession();
       } else {
@@ -154,6 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       await supabase.auth.signOut();
+      setIsPasswordRecovery(false);
       setUser(null);
       setProfile(null);
       setRole(null);
@@ -179,6 +192,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const clearPasswordRecovery = () => {
+    setIsPasswordRecovery(false);
+  };
+
   const refreshUserData = async () => {
     await initSession();
   };
@@ -192,12 +209,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAluno: role === 'aluno',
       alunoData,
       isLoading,
+      isPasswordRecovery,
+      clearPasswordRecovery,
       signIn,
       signOut,
       updateProfilePhoto,
       refreshUserData,
     }),
-    [user, profile, role, alunoData, isLoading]
+    [user, profile, role, alunoData, isLoading, isPasswordRecovery]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

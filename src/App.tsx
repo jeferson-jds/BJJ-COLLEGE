@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { BottomNavigation } from './components/BottomNavigation';
 import { Footer } from './components/Footer';
@@ -12,6 +12,7 @@ import { useAuth } from './hooks/useAuth';
 import { Login } from './pages/Login';
 import { PrimeiroAcesso } from './pages/PrimeiroAcesso';
 import { RecuperarSenha } from './pages/RecuperarSenha';
+import { ResetPassword } from './pages/ResetPassword';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminAlunosList } from './pages/AdminAlunosList';
 import { AdminAlunoNovo } from './pages/AdminAlunoNovo';
@@ -26,10 +27,14 @@ import { MontanhaGraduacao } from './pages/MontanhaGraduacao';
 import { HistoriaGaleria } from './pages/HistoriaGaleria';
 
 const RootRedirect: React.FC = () => {
-  const { user, isAdmin, isLoading } = useAuth();
+  const { user, isAdmin, isLoading, isPasswordRecovery } = useAuth();
 
   if (isLoading) {
     return <SplashScreen />;
+  }
+
+  if (isPasswordRecovery) {
+    return <Navigate to="/reset-password" replace />;
   }
 
   if (!user) {
@@ -40,11 +45,21 @@ const RootRedirect: React.FC = () => {
 };
 
 const AppContent: React.FC = () => {
-  const { user, profile, alunoData, isAdmin, isLoading } = useAuth();
+  const { user, profile, alunoData, isAdmin, isLoading, isPasswordRecovery } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isPasswordRecovery && location.pathname !== '/reset-password') {
+      navigate('/reset-password', { replace: true });
+    }
+  }, [isPasswordRecovery, location.pathname, navigate]);
 
   if (isLoading) {
     return <SplashScreen />;
   }
+
+  const showChrome = Boolean(user) && !isPasswordRecovery && location.pathname !== '/reset-password';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0a0a0a] text-neutral-100 selection:bg-red-600 selection:text-white font-sans relative overflow-x-hidden">
@@ -52,10 +67,10 @@ const AppContent: React.FC = () => {
       <FuturisticWatermark />
 
       {/* Cabeçalho */}
-      {user && (
+      {showChrome && (
         <div className="relative z-20">
           <AppHeader
-            userName={profile?.nome_completo || user.nome_completo}
+            userName={profile?.nome_completo || user?.nome_completo}
             userFaixa={alunoData?.faixa_atual}
             isAdmin={isAdmin}
           />
@@ -72,6 +87,7 @@ const AppContent: React.FC = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
           <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Rotas Protegidas do Prof. Rogério (Admin) */}
           <Route element={<AdminRoute />}>
@@ -110,7 +126,7 @@ const AppContent: React.FC = () => {
       <Footer />
 
       {/* Barra de Navegação Mobile */}
-      {user && (
+      {showChrome && (
         <div className="relative z-30">
           <BottomNavigation />
         </div>

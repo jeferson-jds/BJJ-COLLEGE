@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { SkeletonList } from './SkeletonLoader';
 
 export const AdminRoute: React.FC = () => {
-  const { user, isAdmin, isLoading } = useAuth();
+  const { user, isAdmin, isLoading, isPasswordRecovery } = useAuth();
 
   if (isLoading) {
     return (
@@ -12,6 +12,10 @@ export const AdminRoute: React.FC = () => {
         <SkeletonList count={3} />
       </div>
     );
+  }
+
+  if (isPasswordRecovery) {
+    return <Navigate to="/reset-password" replace />;
   }
 
   if (!user) {
@@ -27,7 +31,7 @@ export const AdminRoute: React.FC = () => {
 };
 
 export const AlunoRoute: React.FC = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isPasswordRecovery } = useAuth();
 
   if (isLoading) {
     return (
@@ -35,6 +39,10 @@ export const AlunoRoute: React.FC = () => {
         <SkeletonList count={3} />
       </div>
     );
+  }
+
+  if (isPasswordRecovery) {
+    return <Navigate to="/reset-password" replace />;
   }
 
   if (!user) {
@@ -46,7 +54,7 @@ export const AlunoRoute: React.FC = () => {
 };
 
 export const AuthenticatedRoute: React.FC = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isPasswordRecovery } = useAuth();
 
   if (isLoading) {
     return (
@@ -54,6 +62,10 @@ export const AuthenticatedRoute: React.FC = () => {
         <SkeletonList count={3} />
       </div>
     );
+  }
+
+  if (isPasswordRecovery) {
+    return <Navigate to="/reset-password" replace />;
   }
 
   if (!user) {
